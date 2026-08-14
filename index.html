@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WE ARE ALL INFECTED — A Walking Dead Field Journal</title>
+<meta name="description" content="A fan-built field journal of The Walking Dead — survivors, seasons, settlements, and the moments we never got over.">
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   TOKENS
+============================================================ */
+:root{
+  --bg:            #0a0908;
+  --bg-raised:     #131110;
+  --panel:         #17140f;
+  --charcoal:      #211d19;
+  --charcoal-2:    #2a2521;
+  --line:          rgba(232,227,217,0.10);
+  --line-strong:   rgba(232,227,217,0.20);
+  --blood:         #7d1a1a;
+  --blood-bright:  #a8241f;
+  --blood-glow:    rgba(168,36,31,0.35);
+  --amber:         #c9a15a;
+  --amber-dim:     #8a713e;
+  --bone:          #e8e3d6;
+  --bone-dim:      #a89f8d;
+  --bone-faint:    #6f6a5e;
+  --font-display:  'Anton', sans-serif;
+  --font-hand:     'Special Elite', monospace;
+  --font-body:     'Inter', sans-serif;
+  --ease:          cubic-bezier(.22,.68,0,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--bone);
+  font-family:var(--font-body);
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+ul{list-style:none;}
+.container{max-width:1240px;margin:0 auto;padding:0 32px;}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}
+}
+
+/* film-grain overlay across entire site */
+.grain{
+  position:fixed;inset:0;z-index:9998;pointer-events:none;
+  opacity:0.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.vignette{
+  position:fixed;inset:0;z-index:9997;pointer-events:none;
+  box-shadow:inset 0 0 18vw 2vw rgba(0,0,0,0.85);
+}
+
+/* ============================================================
+   SCROLL PROGRESS
+============================================================ */
+.progress-bar{
+  position:fixed;top:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--blood),var(--amber));
+  z-index:10001;width:0%;
+  box-shadow:0 0 8px var(--blood-glow);
+}
+
+/* ============================================================
+   NAV
+============================================================ */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:22px 0;
+  transition:all 0.4s var(--ease);
+  border-bottom:1px solid transparent;
+}
+.navbar.scrolled{
+  background:rgba(10,9,8,0.92);
+  backdrop-filter:blur(10px);
+  padding:14px 0;
+  border-bottom:1px solid var(--line);
+}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{
+  font-family:var(--font-hand);
+  font-size:15px;letter-spacing:2px;
+  color:var(--bone);
+  display:flex;align-items:center;gap:10px;
+}
+.nav-brand .dot{width:8px;height:8px;border-radius:50%;background:var(--blood-bright);box-shadow:0 0 10px var(--blood-bright);animation:pulse-dot 2.4s infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.nav-links{display:flex;gap:38px;}
+.nav-links a{
+  font-size:13px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--bone-dim);font-weight:600;
+  position:relative;padding:6px 0;
+  transition:color 0.3s;
+}
+.nav-links a::after{
+  content:'';position:absolute;left:0;bottom:0;width:0;height:1px;
+  background:var(--blood-bright);transition:width 0.3s var(--ease);
+}
+.nav-links a:hover{color:var(--bone);}
+.nav-links a:hover::after{width:100%;}
+.hamburger{display:none;flex-direction:column;gap:5px;z-index:1200;width:28px;}
+.hamburger span{display:block;height:2px;background:var(--bone);transition:all 0.3s var(--ease);}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+.mobile-menu{
+  position:fixed;inset:0;background:rgba(8,7,6,0.98);
+  z-index:1100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;
+  opacity:0;pointer-events:none;transition:opacity 0.4s var(--ease);
+}
+.mobile-menu.open{opacity:1;pointer-events:all;}
+.mobile-menu a{font-family:var(--font-display);font-size:32px;letter-spacing:2px;color:var(--bone);}
+
+/* ============================================================
+   HERO
+============================================================ */
+.hero{
+  position:relative;height:100vh;min-height:640px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;background:var(--bg);
+}
+.hero-skyline{position:absolute;inset:0;z-index:1;}
+.hero-skyline svg{width:100%;height:100%;}
+.hero-gradient{
+  position:absolute;inset:0;z-index:2;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 105%, rgba(125,26,26,0.28), transparent 60%),
+    linear-gradient(180deg, rgba(10,9,8,0.2) 0%, rgba(10,9,8,0.55) 55%, rgba(10,9,8,0.98) 100%);
+}
+#fog-canvas{position:absolute;inset:0;z-index:3;opacity:0.55;}
+.hero-content{position:relative;z-index:5;text-align:center;padding:0 20px;}
+.hero-eyebrow{
+  font-family:var(--font-hand);
+  font-size:13px;letter-spacing:4px;color:var(--amber);
+  text-transform:uppercase;opacity:0;animation:reveal-up 1s var(--ease) 0.2s forwards;
+}
+.hero-title{
+  font-family:var(--font-display);
+  font-size:clamp(52px,11vw,150px);
+  letter-spacing:4px;
+  line-height:0.95;
+  color:var(--bone);
+  margin:14px 0 20px;
+  text-shadow:0 0 60px rgba(168,36,31,0.25), 0 4px 30px rgba(0,0,0,0.8);
+  opacity:0;animation:reveal-up 1.1s var(--ease) 0.4s forwards;
+}
+.hero-title span{color:var(--blood-bright);}
+.hero-tagline{
+  font-size:clamp(15px,2vw,19px);
+  color:var(--bone-dim);
+  max-width:560px;margin:0 auto 42px;
+  font-weight:400;letter-spacing:0.3px;
+  opacity:0;animation:reveal-up 1s var(--ease) 0.65s forwards;
+}
+@keyframes reveal-up{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+.btn-primary{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:17px 38px;
+  background:var(--blood);
+  color:var(--bone);
+  font-size:13px;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;
+  border:1px solid var(--blood-bright);
+  position:relative;overflow:hidden;
+  transition:all 0.4s var(--ease);
+  opacity:0;animation:reveal-up 1s var(--ease) 0.85s forwards;
+}
+.btn-primary:hover{
+  background:var(--blood-bright);
+  box-shadow:0 0 30px var(--blood-glow), 0 8px 24px rgba(0,0,0,0.5);
+  transform:translateY(-2px);
+}
+.btn-primary svg{transition:transform 0.3s var(--ease);}
+.btn-primary:hover svg{transform:translateY(3px);}
+
+.scroll-cue{
+  position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:5;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;animation:reveal-up 1s var(--ease) 1.1s forwards;
+}
+.scroll-cue span{font-family:var(--font-hand);font-size:10px;letter-spacing:3px;color:var(--bone-faint);text-transform:uppercase;}
+.scroll-cue .line{width:1px;height:34px;background:linear-gradient(var(--bone-faint),transparent);animation:cue-fall 2s infinite;}
+@keyframes cue-fall{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+
+/* ============================================================
+   SECTION SCAFFOLD
+============================================================ */
+.section{padding:150px 0;position:relative;}
+.section-tight{padding:110px 0;}
+.section-head{margin-bottom:64px;max-width:720px;}
+.section-head.center{margin-left:auto;margin-right:auto;text-align:center;}
+.eyebrow{
+  font-family:var(--font-hand);font-size:12px;letter-spacing:3px;
+  color:var(--amber);text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:10px;margin-bottom:16px;
+}
+.eyebrow::before{content:'';width:26px;height:1px;background:var(--amber);}
+.section-title{
+  font-family:var(--font-display);
+  font-size:clamp(34px,5vw,58px);
+  letter-spacing:1px;line-height:1.02;color:var(--bone);
+}
+.section-title em{color:var(--blood-bright);font-style:normal;}
+.section-sub{color:var(--bone-dim);font-size:16px;margin-top:18px;max-width:600px;line-height:1.75;}
+.section-head.center .section-sub{margin-left:auto;margin-right:auto;}
+
+.reveal{opacity:0;transform:translateY(36px);transition:opacity 0.9s var(--ease),transform 0.9s var(--ease);}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-stagger.visible .stagger-item{opacity:1;transform:translateY(0);}
+.stagger-item{opacity:0;transform:translateY(30px);transition:opacity 0.7s var(--ease),transform 0.7s var(--ease);}
+
+/* texture divider */
+.torn-divider{position:relative;height:44px;overflow:hidden;}
+.torn-divider svg{width:100%;height:100%;display:block;}
+
+/* ============================================================
+   DYNAMIC IMAGES CSS (NEW)
+============================================================ */
+.dynamic-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(80%) contrast(1.1) brightness(0.8);
+  opacity: 0.7;
+  transition: all 0.6s var(--ease);
+}
+.char-card:hover .dynamic-img,
+.season-card:hover .dynamic-img,
+.moment-card:hover .dynamic-img {
+  filter: grayscale(0%) contrast(1.1) brightness(1);
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.loc-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  opacity: 0.15;
+  filter: grayscale(100%);
+  transition: all 0.5s var(--ease);
+}
+.loc-card:hover .loc-bg {
+  opacity: 0.35;
+  filter: grayscale(40%);
+  transform: scale(1.05);
+}
+.loc-card > * { position: relative; z-index: 1; }
+
+/* ============================================================
+   ABOUT
+============================================================ */
+.about{background:var(--bg);}
+.about-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:70px;align-items:start;}
+.about-lede{font-size:22px;color:var(--bone);font-weight:500;line-height:1.6;}
+.about-lede strong{color:var(--blood-bright);font-weight:700;}
+.about-body p{color:var(--bone-dim);margin-top:20px;font-size:15.5px;line-height:1.85;}
+.pillar-list{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line);}
+.pillar{padding:22px 0;border-bottom:1px solid var(--line);display:flex;gap:20px;align-items:flex-start;}
+.pillar-mark{font-family:var(--font-hand);color:var(--blood-bright);font-size:14px;padding-top:3px;}
+.pillar h4{font-family:var(--font-display);font-size:19px;letter-spacing:0.5px;color:var(--bone);margin-bottom:6px;font-weight:400;}
+.pillar p{color:var(--bone-dim);font-size:14px;line-height:1.7;}
+
+@media(max-width:900px){.about-grid{grid-template-columns:1fr;gap:40px;}}
+
+/* ============================================================
+   CHARACTER CARDS
+============================================================ */
+.char-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+.char-card{
+  position:relative;background:var(--panel);
+  border:1px solid var(--line);
+  aspect-ratio:3/4.1;
+  overflow:hidden;cursor:pointer;
+  transition:border-color 0.4s var(--ease), transform 0.4s var(--ease);
+}
+.char-card:hover{border-color:var(--line-strong);transform:translateY(-6px);}
+.char-portrait{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  overflow: hidden;
+}
+.char-scrim{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg, transparent 30%, rgba(10,9,8,0.7) 62%, rgba(10,9,8,0.97) 100%);
+  pointer-events: none;
+}
+.char-status{
+  position:absolute;top:14px;right:14px;
+  font-family:var(--font-hand);font-size:9.5px;letter-spacing:1.5px;
+  padding:5px 10px;border:1px solid;
+  text-transform:uppercase;
+  transform:rotate(3deg);
+  backdrop-filter:blur(2px);
+}
+.status-alive{color:#8fae7a;border-color:#8fae7a;background:rgba(20,30,15,0.4);}
+.status-deceased{color:var(--blood-bright);border-color:var(--blood-bright);background:rgba(40,10,10,0.4);}
+.status-unknown{color:var(--amber);border-color:var(--amber);background:rgba(40,30,10,0.4);}
+.char-info{position:absolute;left:0;right:0;bottom:0;padding:20px;z-index:2;pointer-events: none;}
+.char-name{font-family:var(--font-display);font-size:24px;letter-spacing:0.5px;color:var(--bone);}
+.char-role{font-family:var(--font-hand);font-size:11px;color:var(--amber);letter-spacing:1px;margin-bottom:8px;text-transform:uppercase;}
+.char-desc{
+  font-size:13px;color:var(--bone-dim);line-height:1.6;
+  max-height:0;opacity:0;overflow:hidden;
+  transition:max-height 0.5s var(--ease), opacity 0.4s var(--ease), margin 0.5s var(--ease);
+}
+.char-card:hover .char-desc, .char-card.active .char-desc{max-height:140px;opacity:1;margin-top:10px;}
+.char-traits{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.trait{
+  font-size:10px;letter-spacing:0.5px;text-transform:uppercase;
+  padding:4px 9px;border:1px solid var(--line-strong);color:var(--bone-dim);
+}
+
+@media(max-width:1080px){.char-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:720px){.char-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.char-grid{grid-template-columns:1fr 1fr;gap:12px;}.char-name{font-size:19px;}}
+
+/* ============================================================
+   SEASONS
+============================================================ */
+.seasons{background:var(--bg-raised);}
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:46px;}
+.filter-btn{
+  padding:10px 20px;border:1px solid var(--line-strong);
+  font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--bone-dim);
+  transition:all 0.3s var(--ease);
+}
+.filter-btn:hover{color:var(--bone);border-color:var(--amber);}
+.filter-btn.active{background:var(--blood);border-color:var(--blood-bright);color:var(--bone);}
+
+.season-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.season-card{
+  background:var(--panel);border:1px solid var(--line);
+  transition:opacity 0.4s var(--ease), transform 0.4s var(--ease), border-color .4s;
+  display:flex;flex-direction:column;
+}
+.season-card:hover{border-color:var(--line-strong);transform:translateY(-5px);}
+.season-card.hidden-filter{display:none;}
+.season-visual{
+  position:relative;aspect-ratio:16/10;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;border-bottom:1px solid var(--line);
+}
+.season-num{
+  font-family:var(--font-display);font-size:88px;color:var(--charcoal-2);
+  transition:color .4s;
+  z-index: 1;
+}
+.season-card:hover .season-num{color:var(--bone);}
+.season-visual::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 50%, transparent 10%, rgba(10,9,8,0.85) 100%);
+}
+.season-era{position:absolute;top:12px;left:12px;font-family:var(--font-hand);font-size:9.5px;letter-spacing:1px;color:var(--amber);text-transform:uppercase;z-index:2;}
+.season-body{padding:24px;flex:1;display:flex;flex-direction:column;}
+.season-title{font-family:var(--font-display);font-size:20px;letter-spacing:0.5px;margin-bottom:4px;}
+.season-eps{font-family:var(--font-hand);font-size:11px;color:var(--bone-faint);letter-spacing:1px;margin-bottom:12px;}
+.season-desc{font-size:13.5px;color:var(--bone-dim);line-height:1.7;flex:1;}
+.season-link{
+  margin-top:18px;display:inline-flex;align-items:center;gap:8px;
+  font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--bone);
+  padding-bottom:2px;border-bottom:1px solid var(--line-strong);
+  align-self:flex-start;transition:border-color 0.3s, color 0.3s, gap 0.3s;
+}
+.season-link:hover{color:var(--amber);border-color:var(--amber);gap:12px;}
+
+@media(max-width:900px){.season-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.season-grid{grid-template-columns:1fr;}}
+
+/* ============================================================
+   WORLD / LOCATIONS
+============================================================ */
+.world{background:var(--bg);}
+.world-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+.loc-card{
+  background:var(--bg);padding:36px 30px;position:relative;overflow:hidden;
+  min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;
+  transition:background 0.4s var(--ease);
+}
+.loc-card:hover{background:var(--panel);}
+.loc-icon{position:absolute;top:26px;right:26px;width:34px;height:34px;opacity:0.55;color:var(--amber);transition:transform .5s var(--ease), opacity .4s;}
+.loc-card:hover .loc-icon{transform:rotate(-8deg) scale(1.1);opacity:0.9;}
+.loc-tag{font-family:var(--font-hand);font-size:10px;letter-spacing:1.5px;color:var(--blood-bright);text-transform:uppercase;margin-bottom:10px;}
+.loc-name{font-family:var(--font-display);font-size:24px;letter-spacing:0.5px;margin-bottom:10px;}
+.loc-desc{font-size:13.5px;color:var(--bone-dim);line-height:1.7;}
+
+@media(max-width:900px){.world-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.world-grid{grid-template-columns:1fr;}}
+
+/* ============================================================
+   MOMENTS GALLERY
+============================================================ */
+.moments{background:var(--bg-raised);}
+.moment-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.moment-card{
+  position:relative;aspect-ratio:4/5;overflow:hidden;cursor:pointer;
+  border:1px solid var(--line);
+}
+.moment-visual{position:absolute;inset:0;}
+.moment-scrim{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(8,7,6,0.95) 100%); pointer-events:none;}
+.moment-num{position:absolute;top:16px;left:16px;font-family:var(--font-hand);font-size:11px;color:var(--amber);letter-spacing:1px;z-index: 2;}
+.moment-text{position:absolute;left:0;right:0;bottom:0;padding:22px;z-index: 2;}
+.moment-season{font-family:var(--font-hand);font-size:10px;color:var(--bone-faint);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+.moment-title{font-family:var(--font-display);font-size:21px;letter-spacing:0.5px;color:var(--bone);}
+.moment-expand{
+  position:absolute;bottom:22px;right:20px;width:34px;height:34px;
+  border:1px solid var(--line-strong);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:translateY(6px);transition:all 0.4s var(--ease);
+  z-index: 2;
+}
+.moment-card:hover .moment-expand{opacity:1;transform:translateY(0);}
+
+@media(max-width:900px){.moment-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.moment-grid{grid-template-columns:1fr;}}
+
+/* lightbox */
+.lightbox{
+  position:fixed;inset:0;z-index:2000;background:rgba(6,5,4,0.96);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  opacity:0;pointer-events:none;transition:opacity 0.4s var(--ease);
+}
+.lightbox.open{opacity:1;pointer-events:all;}
+.lightbox-inner{max-width:760px;width:100%;background:var(--panel);border:1px solid var(--line-strong);position:relative;}
+.lightbox-visual{aspect-ratio:16/9;position:relative;overflow:hidden;border-bottom:1px solid var(--line);}
+.lightbox-visual img {width: 100%; height: 100%; object-fit: cover;}
+.lightbox-body{padding:34px;}
+.lightbox-season{font-family:var(--font-hand);color:var(--amber);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;}
+.lightbox-title{font-family:var(--font-display);font-size:30px;margin-bottom:14px;}
+.lightbox-desc{color:var(--bone-dim);font-size:14.5px;line-height:1.8;}
+.lightbox-close{
+  position:absolute;top:16px;right:16px;width:38px;height:38px;
+  border:1px solid var(--line-strong);border-radius:50%;color:var(--bone);
+  display:flex;align-items:center;justify-content:center;z-index:5;
+  background:rgba(10,9,8,0.6);transition:all .3s;
+}
+.lightbox-close:hover{border-color:var(--blood-bright);color:var(--blood-bright);transform:rotate(90deg);}
+
+/* ============================================================
+   TRIVIA
+============================================================ */
+.trivia{background:var(--bg);}
+.trivia-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.trivia-card{
+  background:var(--panel);border:1px solid var(--line);
+  padding:30px 26px;min-height:190px;
+  position:relative;cursor:pointer;overflow:hidden;
+  transition:border-color 0.4s;
+}
+.trivia-card:hover{border-color:var(--amber-dim);}
+.trivia-mark{font-family:var(--font-display);font-size:46px;color:var(--charcoal-2);position:absolute;top:14px;right:20px;line-height:1;transition:color .4s;}
+.trivia-card:hover .trivia-mark{color:var(--blood);}
+.trivia-label{font-family:var(--font-hand);font-size:11px;color:var(--amber);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;}
+.trivia-front{font-size:16px;color:var(--bone);font-weight:600;line-height:1.5;max-width:80%;}
+.trivia-back{
+  position:absolute;inset:0;padding:30px 26px;background:var(--charcoal);
+  display:flex;align-items:center;
+  font-size:14px;color:var(--bone-dim);line-height:1.75;
+  transform:translateY(100%);transition:transform 0.45s var(--ease);
+}
+.trivia-card.flipped .trivia-back{transform:translateY(0);}
+.trivia-hint{position:absolute;bottom:16px;left:26px;font-family:var(--font-hand);font-size:10px;color:var(--bone-faint);letter-spacing:1px;text-transform:uppercase;}
+
+@media(max-width:900px){.trivia-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.trivia-grid{grid-template-columns:1fr;}}
+
+/* ============================================================
+   FAN SECTION
+============================================================ */
+.fan-section{
+  background:linear-gradient(180deg, var(--bg-raised), var(--bg));
+  position:relative;
+}
+.fan-quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:10px;}
+.fan-quote{background:var(--bg);padding:38px 32px;}
+.fan-quote-mark{font-family:var(--font-display);font-size:42px;color:var(--blood);line-height:0.5;margin-bottom:16px;display:block;}
+.fan-quote p{font-size:15px;color:var(--bone);line-height:1.75;font-style:normal;}
+.fan-quote-tag{margin-top:20px;font-family:var(--font-hand);font-size:11px;color:var(--bone-faint);letter-spacing:1px;text-transform:uppercase;}
+
+@media(max-width:900px){.fan-quotes{grid-template-columns:1fr;}}
+
+/* ============================================================
+   FOOTER
+============================================================ */
+.footer{
+  background:var(--bg);border-top:1px solid var(--line);
+  padding:60px 0 34px;
+}
+.footer-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:30px;padding-bottom:40px;border-bottom:1px solid var(--line);}
+.footer-brand{font-family:var(--font-hand);font-size:15px;letter-spacing:2px;color:var(--bone);max-width:340px;}
+.footer-brand p{margin-top:12px;color:var(--bone-faint);font-size:13px;line-height:1.7;font-family:var(--font-body);}
+.footer-links{display:flex;gap:60px;flex-wrap:wrap;}
+.footer-col h5{font-family:var(--font-hand);font-size:11px;letter-spacing:1.5px;color:var(--amber);text-transform:uppercase;margin-bottom:16px;}
+.footer-col a{display:block;font-size:13.5px;color:var(--bone-dim);margin-bottom:10px;transition:color .3s;}
+.footer-col a:hover{color:var(--bone);}
+.footer-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;padding-top:26px;font-size:12px;color:var(--bone-faint);}
+
+/* ============================================================
+   BACK TO TOP
+============================================================ */
+.to-top{
+  position:fixed;bottom:28px;right:28px;z-index:900;
+  width:48px;height:48px;border-radius:50%;
+  background:rgba(19,17,16,0.85);border:1px solid var(--line-strong);
+  backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transform:translateY(10px);
+  transition:all 0.4s var(--ease);
+}
+.to-top.show{opacity:1;pointer-events:all;transform:translateY(0);}
+.to-top:hover{border-color:var(--blood-bright);background:var(--blood);}
+
+/* responsive nav */
+@media(max-width:860px){
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .about-grid{gap:40px;}
+  .char-grid, .season-grid, .world-grid, .moment-grid, .trivia-grid{gap:14px;}
+  .section{padding:100px 0;}
+}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="vignette"></div>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ============ NAV ============ -->
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="#home" class="nav-brand"><span class="dot"></span> FIELD JOURNAL — TWD</a>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#characters">Characters</a>
+      <a href="#seasons">Seasons</a>
+      <a href="#world">Locations</a>
+      <a href="#moments">Moments</a>
+      <a href="#trivia">Trivia</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home">Home</a>
+  <a href="#characters">Characters</a>
+  <a href="#seasons">Seasons</a>
+  <a href="#world">Locations</a>
+  <a href="#moments">Moments</a>
+  <a href="#trivia">Trivia</a>
+</div>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="home">
+  <div class="hero-skyline">
+    <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyfade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#161211"/>
+          <stop offset="100%" stop-color="#0a0908"/>
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="800" fill="url(#skyfade)"/>
+      <!-- distant ruined skyline -->
+      <g fill="#1a1613" opacity="0.9">
+        <rect x="0" y="520" width="60" height="280"/>
+        <rect x="65" y="470" width="40" height="330"/>
+        <rect x="115" y="560" width="90" height="240"/>
+        <polygon points="130,560 160,500 175,560"/>
+        <rect x="230" y="490" width="55" height="310"/>
+        <rect x="300" y="540" width="120" height="260"/>
+        <rect x="440" y="430" width="45" height="370"/>
+        <rect x="500" y="500" width="70" height="300"/>
+        <rect x="590" y="470" width="50" height="330"/>
+        <polygon points="605,470 635,400 655,470"/>
+        <rect x="670" y="550" width="140" height="250"/>
+        <rect x="830" y="480" width="55" height="320"/>
+        <rect x="900" y="520" width="90" height="280"/>
+        <rect x="1010" y="440" width="48" height="360"/>
+        <rect x="1075" y="500" width="65" height="300"/>
+        <rect x="1160" y="470" width="110" height="330"/>
+        <polygon points="1180,470 1215,410 1240,470"/>
+        <rect x="1290" y="540" width="60" height="260"/>
+        <rect x="1360" y="490" width="80" height="310"/>
+      </g>
+      <g fill="#100d0b" opacity="0.95">
+        <rect x="-20" y="620" width="120" height="180"/>
+        <rect x="140" y="600" width="70" height="200"/>
+        <rect x="260" y="640" width="150" height="160"/>
+        <rect x="450" y="580" width="60" height="220"/>
+        <rect x="560" y="620" width="200" height="180"/>
+        <rect x="800" y="590" width="90" height="210"/>
+        <rect x="930" y="630" width="180" height="170"/>
+        <rect x="1150" y="600" width="70" height="200"/>
+        <rect x="1260" y="640" width="200" height="160"/>
+      </g>
+    </svg>
+  </div>
+  <canvas id="fog-canvas"></canvas>
+  <div class="hero-gradient"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">A survivor's field journal</div>
+    <h1 class="hero-title">THE WALKING<br><span>DEAD</span></h1>
+    <p class="hero-tagline">In a world ruled by the dead, survival is only the beginning.</p>
+    <a href="#about" class="btn-primary">
+      Explore the World
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </a>
+  </div>
+  <div class="scroll-cue"><span>Keep going</span><div class="line"></div></div>
+</header>
+
+<!-- ============ ABOUT ============ -->
+<section class="section about" id="about">
+  <div class="container">
+    <div class="reveal">
+      <div class="eyebrow">Entry 001</div>
+      <h2 class="section-title">This was never<br>just a show<em>.</em></h2>
+    </div>
+    <div class="about-grid" style="margin-top:60px;">
+      <div class="reveal">
+        <p class="about-lede">Somewhere around the prison, or maybe Terminus, or maybe the night Glenn didn't make it home — <strong>this stopped being a zombie story.</strong></p>
+        <div class="about-body">
+          <p>The dead were never really the threat. They were the weather — a constant, groaning pressure that made every human decision matter more. What kept us watching for over a decade wasn't the walkers. It was watching people we loved get pushed past every line they swore they'd never cross, and still choose, again and again, to be human anyway.</p>
+          <p>We watched a farmer's daughter become a general. We watched a small-town sheriff become a father to a whole community, and then lose himself trying to protect it. We watched a man with a crossbow become the family none of us knew we needed. This journal exists because a decade later, we still think about them.</p>
+        </div>
+      </div>
+      <div class="reveal pillar-list">
+        <div class="pillar"><span class="pillar-mark">01</span><div><h4>Survival</h4><p>Every episode asks the same brutal question: what are you willing to become to see tomorrow?</p></div></div>
+        <div class="pillar"><span class="pillar-mark">02</span><div><h4>Humanity</h4><p>The line between "us" and "them" gets thinner every season — and that's the whole point.</p></div></div>
+        <div class="pillar"><span class="pillar-mark">03</span><div><h4>Found Family</h4><p>Strangers become siblings, group by group, camp by camp, loss by loss.</p></div></div>
+        <div class="pillar"><span class="pillar-mark">04</span><div><h4>Impossible Choices</h4><p>There's rarely a right answer — only the one you can live with afterward.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="torn-divider"><svg viewBox="0 0 1440 44" preserveAspectRatio="none"><path d="M0,0 L1440,0 L1440,20 L1400,30 L1350,14 L1300,26 L1250,8 L1200,24 L1150,12 L1100,28 L1050,10 L1000,22 L950,6 L900,26 L850,14 L800,30 L750,8 L700,24 L650,12 L600,28 L550,10 L500,22 L450,6 L400,26 L350,14 L300,30 L250,8 L200,24 L150,12 L100,28 L50,10 L0,22 Z" fill="#131110"/></svg></div>
+
+<!-- ============ CHARACTERS ============ -->
+<section class="section" id="characters" style="background:var(--bg-raised);padding-top:110px;">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">Entry 002 — Personnel Roster</div>
+      <h2 class="section-title">The ones we<br>followed the longest<em>.</em></h2>
+      <p class="section-sub">Every survivor logged here earned it — through the choices they made when there was no good option left.</p>
+    </div>
+
+    <div class="char-grid reveal-stagger reveal" id="charGrid"></div>
+  </div>
+</section>
+
+<!-- ============ SEASONS ============ -->
+<section class="section seasons" id="seasons">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">Entry 003 — Timeline</div>
+      <h2 class="section-title">Eleven seasons.<br>One long war<em>.</em></h2>
+      <p class="section-sub">Filter by the era that defined it — the farm, the fences, the fire, the fall.</p>
+    </div>
+
+    <div class="filter-bar reveal" id="filterBar">
+      <button class="filter-btn active" data-filter="all">All Eras</button>
+      <button class="filter-btn" data-filter="atlanta">Atlanta &amp; The Farm</button>
+      <button class="filter-btn" data-filter="prison">The Prison</button>
+      <button class="filter-btn" data-filter="alexandria">Alexandria &amp; Allies</button>
+      <button class="filter-btn" data-filter="whisperers">Whisperers &amp; Beyond</button>
+    </div>
+
+    <div class="season-grid reveal-stagger reveal" id="seasonGrid"></div>
+  </div>
+</section>
+
+<!-- ============ WORLD ============ -->
+<section class="section world" id="world">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">Entry 004 — Cartography</div>
+      <h2 class="section-title">Every place we<br>called home, briefly<em>.</em></h2>
+      <p class="section-sub">Walls fall. Fences fail. But every settlement taught the group something they carried to the next one.</p>
+    </div>
+  </div>
+  <div class="world-grid reveal-stagger reveal" id="worldGrid"></div>
+</section>
+
+<!-- ============ MOMENTS ============ -->
+<section class="section moments" id="moments">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">Entry 005 — Iconic Moments</div>
+      <h2 class="section-title">Scenes we still<br>can't talk about<em>.</em></h2>
+      <p class="section-sub">Click any frame to reopen the entry. Some of these took a week to recover from.</p>
+    </div>
+    <div class="moment-grid reveal-stagger reveal" id="momentGrid"></div>
+  </div>
+</section>
+
+<!-- lightbox -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-inner">
+    <button class="lightbox-close" id="lightboxClose">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="lightbox-visual" id="lightboxVisual"></div>
+    <div class="lightbox-body">
+      <div class="lightbox-season" id="lightboxSeason"></div>
+      <h3 class="lightbox-title" id="lightboxTitle"></h3>
+      <p class="lightbox-desc" id="lightboxDesc"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TRIVIA ============ -->
+<section class="section trivia" id="trivia">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="eyebrow">Entry 006 — Did You Know?</div>
+      <h2 class="section-title">Notes scribbled<br>in the margins<em>.</em></h2>
+      <p class="section-sub">Tap a card to flip it. This is the stuff that comes up at 1am when you should be asleep.</p>
+    </div>
+    <div class="trivia-grid reveal-stagger reveal" id="triviaGrid"></div>
+  </div>
+</section>
+
+<!-- ============ FAN SECTION ============ -->
+<section class="section fan-section">
+  <div class="container">
+    <div class="section-head center reveal" style="margin-left:auto;margin-right:auto;">
+      <div class="eyebrow" style="justify-content:center;">Entry 007 — Closing Statement</div>
+      <h2 class="section-title">Why we never<br>stopped watching<em>.</em></h2>
+    </div>
+    <div class="fan-quotes reveal-stagger reveal">
+      <div class="fan-quote"><span class="fan-quote-mark">"</span><p>I didn't stay for the walkers. I stayed because I needed to know these people made it — and when some of them didn't, it genuinely wrecked me for days.</p><div class="fan-quote-tag">— a decade-one viewer</div></div>
+      <div class="fan-quote"><span class="fan-quote-mark">"</span><p>This show taught me that grief doesn't stop the world, and the world doesn't wait for you to grieve. I think about that more than I'd like to admit.</p><div class="fan-quote-tag">— rewatching since season 3</div></div>
+      <div class="fan-quote"><span class="fan-quote-mark">"</span><p>Every group they built and lost taught me something about what "family" actually means when nobody's obligated to stay.</p><div class="fan-quote-tag">— still not over the prison</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        FIELD JOURNAL — TWD
+        <p>An unofficial, fan-made tribute built by someone who watched every season, cried at more funerals than they'd like to admit, and still isn't over the prison. Not affiliated with AMC or the show's creators.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h5>Explore</h5>
+          <a href="#characters">Characters</a>
+          <a href="#seasons">Seasons</a>
+          <a href="#world">Locations</a>
+        </div>
+        <div class="footer-col">
+          <h5>More</h5>
+          <a href="#moments">Iconic Moments</a>
+          <a href="#trivia">Trivia</a>
+          <a href="#home">Back to Top</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Built by a fan who is still not okay about it. © A Field Journal.</span>
+      <span>The Walking Dead is the property of its respective creators. This is unofficial fan content.</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Back to top">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+/* ============================================================
+   DATA (UPDATED WITH REAL TWD IMAGES)
+============================================================ */
+const characters = [
+   {name:"Rick Grimes", role:"The Sheriff", status:"unknown", statusLabel:"Missing",
+    img:"https://static.tvmaze.com/uploads/images/original_untouched/166/417473.jpg",
+    desc:"Woke up from a coma into the end of the world and spent a decade trying to hold a shattered group together — sometimes as a leader, sometimes as a man barely holding himself together.",
+    traits:["Leader","Protective","Haunted"]},
+   {name:"Daryl Dixon", role:"The Hunter", status:"alive", statusLabel:"Alive",
+    img:"https://static.tvmaze.com/uploads/images/original_untouched/166/417474.jpg",
+    desc:"Started as a loner nobody trusted and became the person everyone trusted most. Loyalty, in this show, has a face — and it's his.",
+    traits:["Loyal","Resourceful","Quiet"]},
+   {name:"Michonne", role:"The Swordswoman", status:"alive", statusLabel:"Alive",
+    img:"https://static.tvmaze.com/uploads/images/original_untouched/166/417476.jpg",
+    desc:"Walked out of the wilderness with two walkers on chains and a katana, and became one of the sharpest strategic minds the group ever had.",
+    traits:["Fierce","Guarded","Devoted"]},
+   {name:"Carol Peletier", role:"The Survivor", status:"alive", statusLabel:"Alive",
+    img:"https://static.tvmaze.com/uploads/images/original_untouched/166/417477.jpg",
+    desc:"From a woman hiding bruises in season one to one of the most quietly dangerous people in the entire story. Her arc is the show's argument for what people can become.",
+    traits:["Resilient","Cunning","Complex"]},
+   {name:"Glenn Rhee", role:"The Pizza Boy", status:"deceased", statusLabel:"Deceased",
+    img:"https://static.tvmaze.com/uploads/images/original_untouched/44/111991.jpg",
+    desc:"A pizza delivery guy who became the group's moral compass and one half of its most beloved love story. Losing him broke something in the fandom that never fully healed.",
+    traits:["Kind","Brave","Beloved"]},
+   {name:"Maggie Greene", role:"The Farmer's Daughter", status:"alive", statusLabel:"Alive",
+    img:"https://static.tvmaze.com/uploads/images/original_untouched/166/417475.jpg",
+    desc:"Went from a farm girl in a sundress to a settlement leader who buried more than anyone should have to and kept building anyway.",
+    traits:["Strong","Determined","Grieving"]},
+   {name:"Negan Smith", role:"The Warlord", status:"alive", statusLabel:"Alive",
+    img:"https://static.tvmaze.com/uploads/images/original_untouched/81/204644.jpg",
+    desc:"Introduced with a barbed-wire bat and a body count, and somehow became one of the most fascinating redemption arcs the show ever attempted.",
+    traits:["Charismatic","Ruthless","Unpredictable"]},
+   {name:"Carl Grimes", role:"The Son", status:"deceased", statusLabel:"Deceased",
+    img:"https://static.tvmaze.com/uploads/images/original_untouched/44/111990.jpg",
+    desc:"Grew up faster than any kid should, in front of us, one season at a time — from a scared boy in a sheriff's hat to someone willing to die for what his father taught him.",
+    traits:["Courageous","Idealistic","Wise"]},
+];
+
+const seasons = [
+  {n:1, eps:6, era:"atlanta", eraLabel:"Atlanta", img:"https://static.tvmaze.com/uploads/images/original_untouched/0/2104.jpg", desc:"A sheriff wakes up alone in a hospital and has to learn, in real time, that the world he knew is gone."},
+  {n:2, eps:13, era:"atlanta", eraLabel:"The Farm", img:"https://static.tvmaze.com/uploads/images/original_untouched/1/3429.jpg", desc:"A missing girl, a hidden barn, and a group that starts to understand how much worse the living can be than the dead."},
+  {n:3, eps:16, era:"prison", eraLabel:"The Prison", img:"https://static.tvmaze.com/uploads/images/original_untouched/1/3444.jpg", desc:"Walls go up, a baby is born, and a war with Woodbury forces everyone to decide what they're willing to defend."},
+  {n:4, eps:16, era:"prison", eraLabel:"The Prison", img:"https://static.tvmaze.com/uploads/images/original_untouched/1/3468.jpg", desc:"A plague inside the fences and an army outside them push the group to its breaking point — and past it."},
+  {n:5, eps:16, era:"alexandria", eraLabel:"Terminus → Alexandria", img:"https://static.tvmaze.com/uploads/images/original_untouched/1/4576.jpg", desc:"From a cannibal trap to a gated suburb that feels too good to be true, because it is."},
+  {n:6, eps:16, era:"alexandria", eraLabel:"Alexandria", img:"https://static.tvmaze.com/uploads/images/original_untouched/25/64934.jpg", desc:"A herd the size of a city bears down on Alexandria while a new threat watches from the treeline."},
+  {n:7, eps:16, era:"alexandria", eraLabel:"The Saviors", img:"https://static.tvmaze.com/uploads/images/original_untouched/81/204734.jpg", desc:"The hardest season to watch. Negan introduces himself, and the group learns what real subjugation feels like."},
+  {n:8, eps:16, era:"alexandria", eraLabel:"All Out War", img:"https://static.tvmaze.com/uploads/images/original_untouched/132/330943.jpg", desc:"Every community the group ever built comes together for one all-or-nothing war against the Saviors."},
+  {n:9, eps:16, era:"whisperers", eraLabel:"Six Years Later", img:"https://static.tvmaze.com/uploads/images/original_untouched/170/426282.jpg", desc:"A time jump, a new peace, and a new nightmare wearing the skin of the dead to hide in plain sight."},
+  {n:10, eps:22, era:"whisperers", eraLabel:"The Whisperers", img:"https://static.tvmaze.com/uploads/images/original_untouched/214/536351.jpg", desc:"The most personal, devastating war yet — fought against an enemy who doesn't fight like anyone before them."},
+  {n:11, eps:24, era:"whisperers", eraLabel:"The Commonwealth", img:"https://static.tvmaze.com/uploads/images/original_untouched/349/872768.jpg", desc:"The final chapter: a gleaming, class-divided city that proves the scariest villain was never the dead."},
+];
+
+const locations = [
+  {tag:"Season 1–2", name:"Atlanta &amp; The Farm", img:"https://static.tvmaze.com/uploads/images/original_untouched/0/2104.jpg", desc:"Where the survivors first learned the city was a graveyard, and a quiet farmhouse turned out to be hiding the worst secret of all."},
+  {tag:"Season 3–4", name:"The Prison", img:"https://static.tvmaze.com/uploads/images/original_untouched/1/3444.jpg", desc:"Cell blocks became bedrooms, a courtyard became a garden — the closest thing to home the group ever built with their own hands."},
+  {tag:"Season 4", name:"Terminus", img:"https://static.tvmaze.com/uploads/images/original_untouched/1/3468.jpg", desc:"A sanctuary promised on hand-painted signs. What the group found behind the fences was the opposite of sanctuary."},
+  {tag:"Season 5–8", name:"Alexandria Safe-Zone", img:"https://static.tvmaze.com/uploads/images/original_untouched/1/4576.jpg", desc:"Solar power, dinner parties, and walls — a community that had to be taught how dangerous the world outside had become."},
+  {tag:"Season 6–8", name:"The Hilltop &amp; The Kingdom", img:"https://static.tvmaze.com/uploads/images/original_untouched/25/64934.jpg", desc:"Two allied communities — one built on trade, one ruled by a man with a pet tiger — that helped end the Saviors' reign."},
+  {tag:"Season 7–8", name:"The Sanctuary", img:"https://static.tvmaze.com/uploads/images/original_untouched/81/204734.jpg", desc:"Negan's fortress, built on fear and a chain of command called 'points.' Its fall marked the end of an era."},
+  {tag:"Season 9", name:"Oceanside", img:"https://static.tvmaze.com/uploads/images/original_untouched/170/426282.jpg", desc:"A coastal community of women who lost their men to the Saviors and rebuilt themselves into something fiercely self-sufficient."},
+  {tag:"Season 10", name:"The Whisperers' Border", img:"https://static.tvmaze.com/uploads/images/original_untouched/214/536351.jpg", desc:"A line of staked walker heads marking a boundary that turned the world itself into a trap."},
+  {tag:"Season 11", name:"The Commonwealth", img:"https://static.tvmaze.com/uploads/images/original_untouched/349/872768.jpg", desc:"A sprawling, pre-apocalypse-styled metropolis with electricity and class systems — proof that some monsters wear suits."},
+];
+
+const moments = [
+  {n:"01", season:"Season 4, Episode 8", img:"https://static.tvmaze.com/uploads/images/original_untouched/1/3475.jpg", title:"The Prison Falls", desc:"The walls the group spent two seasons building come down in a single, devastating siege — and nothing is ever the same after."},
+  {n:"02", season:"Season 6, Episode 16", img:"https://static.tvmaze.com/uploads/images/original_untouched/51/129668.jpg", title:"Negan's Introduction", desc:"Lucille meets the group in the most gutting cold open the show ever aired, closing out one era and violently opening another."},
+  {n:"03", season:"Season 7, Episode 1", img:"https://static.tvmaze.com/uploads/images/original_untouched/81/204734.jpg", title:"A Line in the Sand", desc:"A quiet dinner scene becomes the moment the audience realizes exactly how far this new enemy is willing to go."},
+  {n:"04", season:"Season 4, Episode 8", img:"https://static.tvmaze.com/uploads/images/original_untouched/1/3475.jpg", title:"Hershel's Sacrifice", desc:"A one-legged farmer with a shotgun and unshakable faith gives the group one last lesson in what it means to hold the line."},
+  {n:"05", season:"Season 9, Episode 5", img:"https://static.tvmaze.com/uploads/images/original_untouched/173/434561.jpg", title:"A Farewell at the Bridge", desc:"A goodbye on a half-built bridge closes out one hero's story and hands the torch to the next generation."},
+  {n:"06", season:"Season 8, Episode 16", img:"https://static.tvmaze.com/uploads/images/original_untouched/152/381818.jpg", title:"The War Ends", desc:"After a season of loss, the group finally gets a version of peace — earned, exhausted, and never quite whole again."},
+];
+
+const trivia = [
+  {label:"Origins", front:"The show began as a comic book.", back:"Long before the first episode aired, the story started in black-and-white comic pages — a format that let it get away with things a network show never could."},
+  {label:"The Farmhouse", front:"Season two's setting change had a real reason.", back:"An early production shutdown reshaped the season's plans, and the writers turned the setback into one of the show's most tense, dialogue-driven stretches."},
+  {label:"Practical Effects", front:"Most walkers you see are real people in makeup.", back:"A dedicated makeup effects team built a reusable design language for the dead, aging each walker differently depending on how long they'd been undead in-story."},
+  {label:"Fan Culture", front:"A weekly after-show became appointment viewing.", back:"A whole companion program grew up around the series just to give fans somewhere to process what had happened each week — that's how strong the reaction was."},
+  {label:"Spin-Off Universe", front:"The story didn't end with the flagship show.", back:"Multiple spin-off series expanded the universe, following different survivors and corners of the map long after the original series wrapped its story."},
+  {label:"Casting", front:"Several now-famous faces got early breaks here.", back:"The ensemble cast became a launching pad — actors who were relative unknowns when they signed on left the show with significantly bigger careers."},
+];
+
+/* ============================================================
+   ICONS (Location icons kept for aesthetic layering)
+============================================================ */
+function locIcon(kind){
+  const icons = {
+    city:`<path d="M3 21h18M5 21V9l4-3v15M13 21V5l4-3v19M9 12h.01M9 15h.01M17 9h.01M17 12h.01M17 15h.01" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+    fence:`<path d="M4 21V7l4-4 4 4v14M12 21V7l4-4 4 4v14M2 21h20" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    train:`<path d="M4 3h16v13a3 3 0 01-3 3H7a3 3 0 01-3-3V3zM4 12h16M9 19l-2 3M15 19l2 3M8 8h.01M16 8h.01" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+    wall:`<path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v6M15 9v6M9 15v6" stroke="currentColor" stroke-width="1.5" fill="none"/>`,
+    hilltop:`<path d="M2 20l6-11 4 6 3-4 7 9H2z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/>`,
+    factory:`<path d="M3 21V10l5 3v-3l5 3v-3l5 3v8H3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/>`,
+    wave:`<path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+    skull:`<path d="M12 2a8 8 0 00-8 8c0 3 1.5 5 3 6.5V20h3v-2h4v2h3v-3.5c1.5-1.5 3-3.5 3-6.5a8 8 0 00-8-8zM9 11h.01M15 11h.01" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+    tower:`<path d="M12 2l9 4-9 4-9-4 9-4zM3 12l9 4 9-4M3 17l9 4 9-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/>`,
+  };
+  return `<svg class="loc-icon" viewBox="0 0 24 24" fill="none">${icons[kind]}</svg>`;
+}
+const locIconMap = ["city","fence","train","wall","hilltop","factory","wave","skull","tower"];
+
+
+/* ============================================================
+   RENDER: CHARACTERS
+============================================================ */
+const charGrid = document.getElementById('charGrid');
+characters.forEach((c)=>{
+  const el = document.createElement('div');
+  el.className = 'char-card stagger-item';
+  el.innerHTML = `
+    <div class="char-portrait">
+        <img src="${c.img}" class="dynamic-img" alt="${c.name}">
+    </div>
+    <div class="char-scrim"></div>
+    <div class="char-status status-${c.status}">${c.statusLabel}</div>
+    <div class="char-info">
+      <div class="char-name">${c.name}</div>
+      <div class="char-role">${c.role}</div>
+      <div class="char-desc">${c.desc}
+        <div class="char-traits">${c.traits.map(t=>`<span class="trait">${t}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  el.addEventListener('click', ()=> el.classList.toggle('active'));
+  charGrid.appendChild(el);
+});
+
+/* ============================================================
+   RENDER: SEASONS
+============================================================ */
+const seasonGrid = document.getElementById('seasonGrid');
+seasons.forEach((s)=>{
+  const el = document.createElement('div');
+  el.className = 'season-card stagger-item';
+  el.dataset.era = s.era;
+  el.innerHTML = `
+    <div class="season-visual">
+      <img src="${s.img}" class="dynamic-img" alt="Season ${s.n}">
+      <div class="season-era">${s.eraLabel}</div>
+      <div class="season-num">${String(s.n).padStart(2,'0')}</div>
+    </div>
+    <div class="season-body">
+      <div class="season-title">Season ${s.n}</div>
+      <div class="season-eps">${s.eps} Episodes</div>
+      <p class="season-desc">${s.desc}</p>
+      <a href="#" class="season-link" onclick="return false;">Explore Season
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+    </div>`;
+  seasonGrid.appendChild(el);
+});
+
+const filterBar = document.getElementById('filterBar');
+filterBar.addEventListener('click', e=>{
+  const btn = e.target.closest('.filter-btn');
+  if(!btn) return;
+  filterBar.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const f = btn.dataset.filter;
+  document.querySelectorAll('.season-card').forEach(card=>{
+    const show = f === 'all' || card.dataset.era === f;
+    card.classList.toggle('hidden-filter', !show);
+  });
+});
+
+/* ============================================================
+   RENDER: WORLD / LOCATIONS
+============================================================ */
+const worldGrid = document.getElementById('worldGrid');
+locations.forEach((l,i)=>{
+  const el = document.createElement('div');
+  el.className = 'loc-card stagger-item';
+  el.innerHTML = `
+    <img src="${l.img}" class="loc-bg" alt="${l.name}">
+    ${locIcon(locIconMap[i])}
+    <div class="loc-tag">${l.tag}</div>
+    <div class="loc-name">${l.name}</div>
+    <div class="loc-desc">${l.desc}</div>`;
+  worldGrid.appendChild(el);
+});
+
+/* ============================================================
+   RENDER: MOMENTS + LIGHTBOX
+============================================================ */
+const momentGrid = document.getElementById('momentGrid');
+moments.forEach((m,i)=>{
+  const el = document.createElement('div');
+  el.className = 'moment-card stagger-item';
+  el.innerHTML = `
+    <div class="moment-visual">
+        <img src="${m.img}" class="dynamic-img" alt="${m.title}">
+    </div>
+    <div class="moment-scrim"></div>
+    <div class="moment-num">${m.n}</div>
+    <div class="moment-text">
+      <div class="moment-season">${m.season}</div>
+      <div class="moment-title">${m.title}</div>
+    </div>
+    <div class="moment-expand">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+    </div>`;
+  el.addEventListener('click', ()=> openLightbox(m));
+  momentGrid.appendChild(el);
+});
+
+const lightbox = document.getElementById('lightbox');
+function openLightbox(m){
+  document.getElementById('lightboxVisual').innerHTML = `<img src="${m.img}" alt="${m.title}">`;
+  document.getElementById('lightboxSeason').textContent = m.season;
+  document.getElementById('lightboxTitle').textContent = m.title;
+  document.getElementById('lightboxDesc').textContent = m.desc;
+  lightbox.classList.add('open');
+}
+document.getElementById('lightboxClose').addEventListener('click', ()=>lightbox.classList.remove('open'));
+lightbox.addEventListener('click', e=>{ if(e.target === lightbox) lightbox.classList.remove('open'); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') lightbox.classList.remove('open'); });
+
+/* ============================================================
+   RENDER: TRIVIA
+============================================================ */
+const triviaGrid = document.getElementById('triviaGrid');
+trivia.forEach((t,i)=>{
+  const el = document.createElement('div');
+  el.className = 'trivia-card stagger-item';
+  el.innerHTML = `
+    <div class="trivia-mark">?</div>
+    <div class="trivia-label">${t.label}</div>
+    <div class="trivia-front">${t.front}</div>
+    <div class="trivia-hint">Tap to reveal</div>
+    <div class="trivia-back">${t.back}</div>`;
+  el.addEventListener('click', ()=> el.classList.toggle('flipped'));
+  triviaGrid.appendChild(el);
+});
+
+/* ============================================================
+   NAV BEHAVIOR
+============================================================ */
+const navbar = document.getElementById('navbar');
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', ()=>{
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click', ()=>{
+  hamburger.classList.remove('open'); mobileMenu.classList.remove('open');
+}));
+
+/* progress bar + navbar scroll state + back to top */
+const progressBar = document.getElementById('progressBar');
+const toTop = document.getElementById('toTop');
+window.addEventListener('scroll', ()=>{
+  const st = window.scrollY;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = (st/max*100)+'%';
+  navbar.classList.toggle('scrolled', st>40);
+  toTop.classList.toggle('show', st>700);
+}, {passive:true});
+toTop.addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
+
+/* ============================================================
+   SCROLL REVEAL
+============================================================ */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      io.unobserve(entry.target);
+    }
+  });
+}, {threshold:0.15});
+revealEls.forEach(el=>io.observe(el));
+
+/* ============================================================
+   FOG / EMBER CANVAS (hero atmosphere)
+============================================================ */
+(function(){
+  const canvas = document.getElementById('fog-canvas');
+  const ctx = canvas.getContext('2d');
+  let w,h;
+  function resize(){
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // fog blobs
+  const fogBlobs = Array.from({length:5}, (_,i)=>({
+    x: Math.random()*1, y: 0.55 + Math.random()*0.4,
+    r: 220 + Math.random()*180,
+    speed: 0.00006 + Math.random()*0.00008,
+    dir: i%2===0?1:-1,
+    phase: Math.random()*1000
+  }));
+
+  // embers
+  const embers = Array.from({length: reduced?0:36}, ()=>({
+    x: Math.random(), y: 1 + Math.random()*0.3,
+    r: 0.5 + Math.random()*1.6,
+    speed: 0.00012 + Math.random()*0.00022,
+    drift: (Math.random()-0.5)*0.0004,
+    flicker: Math.random()*Math.PI*2
+  }));
+
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+
+    // fog
+    fogBlobs.forEach(b=>{
+      const bx = ((b.x + Math.sin(t*b.speed*40 + b.phase)*0.06*b.dir)) * w;
+      const by = b.y*h;
+      const grad = ctx.createRadialGradient(bx,by,0,bx,by,b.r);
+      grad.addColorStop(0,'rgba(120,110,100,0.10)');
+      grad.addColorStop(1,'rgba(120,110,100,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(bx,by,b.r,0,Math.PI*2); ctx.fill();
+    });
+
+    // embers
+    embers.forEach(e=>{
+      e.y -= e.speed;
+      e.x += e.drift;
+      e.flicker += 0.05;
+      if(e.y < -0.05){ e.y = 1 + Math.random()*0.2; e.x = Math.random(); }
+      const alpha = 0.35 + Math.sin(e.flicker)*0.25;
+      ctx.fillStyle = `rgba(201,161,90,${Math.max(0,alpha)})`;
+      ctx.beginPath();
+      ctx.arc(e.x*w, e.y*h, e.r, 0, Math.PI*2);
+      ctx.fill();
+    });
+
+    t++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
